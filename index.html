@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ministério de Louvor - Escala e Repertório</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #273549;
+      --primary: #38bdf8;
+      --accent: #818cf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --pink: #f472b6;
+      --blue: #60a5fa;
+      --green: #34d399;
+      --yellow: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-top: 6px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Abas Principais */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .date-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+
+    .ministro-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(129, 140, 248, 0.15));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .ministro-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .ministro-box strong {
+      font-size: 1.3rem;
+      color: #fff;
+    }
+
+    .backs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .backs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .back-group {
+      background: var(--card-light);
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .back-group h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .back-fem h4 { color: var(--pink); }
+    .back-masc h4 { color: var(--blue); }
+
+    .back-group ul {
+      list-style: none;
+    }
+
+    .back-group li {
+      padding: 4px 0;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .back-group li:last-child {
+      border-bottom: none;
+    }
+
+    /* Lista completa */
+    .full-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--card-light);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .full-list-item.atual {
+      border: 1px solid var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .full-list-date {
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 95px;
+    }
+
+    .full-list-ministro {
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .full-list-backs {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* YouTube Responsivo */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      margin-top: 12px;
+      background: #000;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .btn-yt {
+      display: inline-block;
+      margin-top: 12px;
+      background: #ef4444;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Cifras e Acordeão */
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .louvor-cifra-card {
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .louvor-cifra-header {
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .louvor-cifra-header:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .louvor-cifra-body {
+      display: none;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: #141e30;
+    }
+
+    .louvor-cifra-body.open {
+      display: block;
+    }
+
+    /* Seletor das 4 versões escritas dentro do site */
+    .versoes-selector-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .versoes-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .versao-btn {
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .versao-btn.active-cc {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .versao-btn.active-bc {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #eab308;
+      color: #fff;
+    }
+
+    /* Área de leitura da cifra otimizada para mobile sem scroll horizontal */
+    .cifra-texto-interno {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: clamp(0.88rem, 3.2vw, 1.05rem);
+      line-height: 1.55;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: hidden;
+    }
+
+    .cifra-texto-interno .acorde {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    /* Botões externos opcionais */
+    .botoes-externos-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .botoes-cifra-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-link-cifra {
+      display: block;
+      text-align: center;
+      padding: 8px 8px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .btn-cc {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-bc {
+      background: rgba(250, 204, 21, 0.12);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.35);
+    }
+
+    /* Formulário de Cadastro */
+    .form-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px;
+      background: var(--bg);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    textarea.form-input {
+      min-height: 110px;
+      font-family: "Courier New", monospace;
+      font-size: 0.85rem;
+    }
+
+    .admin-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+
+    .status-sync {
+      font-size: 0.78rem;
+      color: var(--green);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 24px;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Ministério de Louvor</h1>
+    <p>Escala de Rodízio, Repertório e Cifras</p>
+  </header>
+
+  <div id="status-sync" class="status-sync">Sincronizado com a nuvem ☁️</div>
+
+  <!-- Navegação -->
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="abrirAba('escala', this)">📅 Escala</button>
+    <button class="tab-btn" onclick="abrirAba('louvores', this)">🎵 Louvores</button>
+    <button class="tab-btn" onclick="abrirAba('cifras', this)">🎸 Cifras</button>
+  </nav>
+
+  <!-- ABA 1: ESCALA -->
+  <section id="aba-escala" class="tab-content active">
+    <div class="card" id="card-proxima-escala"></div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1rem;">Próximas Datas</h3>
+        <button class="admin-toggle" style="margin:0" onclick="alternarListaCompleta()">Ver todas</button>
+      </div>
+      <div id="lista-proximas" style="margin-top: 12px;"></div>
+    </div>
+  </section>
+
+  <!-- ABA 2: LOUVORES (YOUTUBE PLAYLIST) -->
+  <section id="aba-louvores" class="tab-content">
+    <div class="card">
+      <span class="badge">Repertório Atualizado</span>
+      <h2 style="font-size: 1.2rem; margin-bottom: 6px;">Playlist Oficial no YouTube</h2>
+      <p style="color: var(--muted); font-size: 0.9rem;">
+        Os louvores da semana são atualizados diretamente na playlist abaixo.
+      </p>
+
+      <div class="video-wrapper">
+        <iframe 
+          src="https://www.youtube.com/embed/videoseries?list=PLQmwMapCECWWOFdQADc11x93ThvFw2Ho_" 
+          title="Playlist Ministério de Louvor"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <a class="btn-yt" href="https://youtube.com/playlist?list=PLQmwMapCECWWOFdQADc11x93ThvFw2Ho_&si=ETH5BFvz7HCBZpL6" target="_blank" rel="noopener">
+        Abrir Playlist no App do YouTube ↗
+      </a>
+
+      <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 14px;">
+        <h4 style="font-size: 0.95rem; margin-bottom: 6px;">Ordem / Tons dos Louvores</h4>
+        <div id="texto-louvores" style="color: #e2e8f0; white-space: pre-line; font-size: 0.98rem;">
+          Carregando repertório...
+        </div>
+        <button class="admin-toggle" onclick="abrirEditor('louvores')">✏️ Editar Ordem / Tons</button>
+        <div id="editor-louvores" style="display:none;">
+          <textarea id="input-louvores" class="form-input" placeholder="Ex:&#10;1. Teu Reino (Tom: G)&#10;2. Louvor B (Tom: D)"></textarea>
+          <button id="btn-salvar-louvores" class="btn-primary" style="margin-top:8px;" onclick="salvarOrdemLouvores()">Salvar para Todos</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: CIFRAS -->
+  <section id="aba-cifras" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+        <div>
+          <span class="badge" style="margin-bottom:4px;">Apoio aos Músicos</span>
+          <h2 style="font-size: 1.2rem;">Cifras da Semana</h2>
+        </div>
+        <button class="admin-toggle" style="margin:0;" onclick="abrirEditor('cifras')">➕ Adicionar Louvor</button>
+      </div>
+
+      <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 14px;">
+        Toque no louvor e escolha a versão desejada para ler direto na tela ou abrir no site original.
+      </p>
+
+      <!-- Formulário para adicionar novo louvor -->
+      <div id="editor-cifras" style="display:none; background: var(--card-light); padding: 14px; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--primary);">
+        <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 6px;">Cadastrar Louvor e Versões</h4>
+        
+        <input type="text" id="cifra-nome" class="form-input" placeholder="Nome do Louvor + Tom (Ex: Teu Reino - Tom G)" />
+
+        <div class="form-section-title">1. Cifras Escritas (Cole o texto para ler no site)</div>
+        <textarea id="txt-cc-normal" class="form-input" placeholder="Cole aqui a cifra: Cifra Club (Normal)..."></textarea>
+        <textarea id="txt-cc-simp" class="form-input" placeholder="Cole aqui a cifra: Cifra Club (Simplificada)..."></textarea>
+        <textarea id="txt-bc-normal" class="form-input" placeholder="Cole aqui a cifra: Banana Cifras (Normal)..."></textarea>
+        <textarea id="txt-bc-simp" class="form-input" placeholder="Cole aqui a cifra: Banana Cifras (Simplificada)..."></textarea>
+
+        <div class="form-section-title">2. Links Externos (Opcional)</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <input type="text" id="link-cc-normal" class="form-input" placeholder="Link Cifra Club (Normal)" />
+          <input type="text" id="link-cc-simp" class="form-input" placeholder="Link Cifra Club (Simplificada)" />
+          <input type="text" id="link-bc-normal" class="form-input" placeholder="Link Banana Cifras (Normal)" />
+          <input type="text" id="link-bc-simp" class="form-input" placeholder="Link Banana Cifras (Simplificada)" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button id="btn-salvar-cifra" class="btn-primary" style="flex:1;" onclick="adicionarLouvorCifra()">Salvar para Todos</button>
+          <button class="admin-toggle" style="margin:0;" onclick="document.getElementById('editor-cifras').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- Lista de Louvores Cadastrados -->
+      <div id="lista-cifras-cadastradas">
+        <p style="color: var(--muted); font-size: 0.9rem; text-align: center; padding: 16px;">Carregando cifras...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Atualização automática toda segunda-feira às 00h01.
+  </footer>
+</div>
+
+<script>
+  // URL do seu banco de dados Firebase
+  const FIREBASE_URL = "https://escalalouvorimw-default-rtdb.firebaseio.com";
+  const SENHA_ADMIN = "1234";
+
+  // Escala completa (Nov/2026 a Jun/2027)
+  const escalas = [
+    { data: "2026-11-29", ministro: "Denize", fem: ["Mayara", "Staelanny"], masc: ["Luiz Fernando", "Cosme"] },
+    { data: "2026-12-06", ministro: "Pastor Arilson", fem: ["Ana Paula", "Majara"], masc: ["Luiz Vitalino", "Joedir"] },
+    { data: "2026-12-13", ministro: "Luiz Vitalino", fem: ["Sarah", "Mayara"], masc: ["Luiz Fernando", "Cosme"] },
+    { data: "2026-12-20", ministro: "Luiz Fernando", fem: ["Denize", "Majara"], masc: ["Cosme", "Joedir"] },
+    { data: "2026-12-27", ministro: "Denize", fem: ["Sarah", "Staelanny"], masc: ["Luiz Vitalino", "Cosme"] },
+    { data: "2027-01-03", ministro: "Pastor Arilson", fem: ["Ana Paula", "Mayara"], masc: ["Luiz Fernando", "Luiz Vitalino"] },
+    { data: "2027-01-10", ministro: "Luiz Vitalino", fem: ["Denize", "Majara"], masc: ["Luiz Fernando", "Cosme"] },
+    { data: "2027-01-17", ministro: "Luiz Fernando", fem: ["Denize", "Mayara"], masc: ["Cosme", "Joedir"] },
+    { data: "2027-01-24", ministro: "Denize", fem: ["Ana Paula", "Staelanny"], masc: ["Luiz Vitalino", "Cosme"] },
+    { data: "2027-01-31", ministro: "Pastor Arilson", fem: ["Sarah", "Mayara"], masc: ["Luiz Fernando", "Luiz Vitalino"] },
+    { data: "2027-02-07", ministro: "Luiz Vitalino", fem: ["Majara", "Staelanny"], masc: ["Luiz Fernando", "Joedir"] },
+    { data: "2027-02-14", ministro: "Luiz Fernando", fem: ["Denize", "Mayara"], masc: ["Cosme", "Joedir"] },
+    { data: "2027-02-21", ministro: "Denize", fem: ["Ana Paula", "Majara"], masc: ["Luiz Vitalino", "Joedir"] },
+    { data: "2027-02-28", ministro: "Pastor Arilson", fem: ["Sarah", "Staelanny"], masc: ["Luiz Fernando", "Luiz Vitalino"] },
+    { data: "2027-03-07", ministro: "Luiz Vitalino", fem: ["Ana Paula", "Mayara"], masc: ["Luiz Fernando", "Joedir"] },
+    { data: "2027-03-14", ministro: "Luiz Fernando", fem: ["Denize", "Mayara"], masc: ["Cosme", "Joedir"] },
+    { data: "2027-03-21", ministro: "Denize", fem: ["Ana Paula", "Staelanny"], masc: ["Luiz Vitalino", "Cosme"] },
+    { data: "2027-03-28", ministro: "Pastor Arilson", fem: ["Sarah", "Mayara"], masc: ["Luiz Fernando", "Luiz Vitalino"] },
+    { data: "2027-04-04", ministro: "Luiz Vitalino", fem: ["Sarah", "Staelanny"], masc: ["Luiz Fernando", "Joedir"] },
+    { data: "2027-04-11", ministro: "Luiz Fernando", fem: ["Denize", "Ana Paula"], masc: ["Cosme", "Joedir"] },
+    { data: "2027-04-18", ministro: "Denize", fem: ["Sarah", "Mayara"], masc: ["Luiz Vitalino", "Cosme"] },
+    { data: "2027-04-25", ministro: "Pastor Arilson", fem: ["Ana Paula", "Majara"], masc: ["Luiz Fernando", "Luiz Vitalino"] },
+    { data: "2027-05-02", ministro: "Luiz Vitalino", fem: ["Sarah", "Staelanny"], masc: ["Luiz Fernando", "Joedir"] },
+    { data: "2027-05-09", ministro: "Luiz Fernando", fem: ["Denize", "Majara"], masc: ["Cosme", "Joedir"] },
+    { data: "2027-05-16", ministro: "Denize", fem: ["Sarah", "Majara"], masc: ["Luiz Vitalino", "Joedir"] },
+    { data: "2027-05-23", ministro: "Pastor Arilson", fem: ["Mayara", "Staelanny"], masc: ["Luiz Fernando", "Luiz Vitalino"] },
+    { data: "2027-05-30", ministro: "Luiz Vitalino", fem: ["Denize", "Sarah"], masc: ["Luiz Fernando", "Cosme"] },
+    { data: "2027-06-06", ministro: "Luiz Fernando", fem: ["Denize", "Staelanny"], masc: ["Cosme", "Joedir"] }
+  ];
+
+  let dadosNuvem = {
+    ordemLouvores: "Aguardando envio dos louvores da semana pelo ministro escalado.",
+    cifras: []
+  };
+
+  let mostrarTodas = false;
+
+  function formatarDataBR(iso) {
+    const [ano, mes, dia] = iso.split("-");
+    return `${dia}/${mes}/${ano}`;
+  }
+
+  function obterIndiceEscalaAtual() {
+    const agora = new Date();
+    for (let i = 0; i < escalas.length; i++) {
+      const [ano, mes, dia] = escalas[i].data.split("-").map(Number);
+      const fimDoDomingo = new Date(ano, mes - 1, dia, 23, 59, 59, 999);
+      if (agora <= fimDoDomingo) {
+        return i;
+      }
+    }
+    return escalas.length - 1;
+  }
+
+  function renderizarEscala() {
+    const idxAtual = obterIndiceEscalaAtual();
+    const atual = escalas[idxAtual];
+    const hoje = new Date();
+    const [a, m, d] = atual.data.split("-").map(Number);
+    const ehHoje = (hoje.getFullYear() === a && (hoje.getMonth() + 1) === m && hoje.getDate() === d);
+
+    const cardPrincipal = document.getElementById("card-proxima-escala");
+    cardPrincipal.innerHTML = `
+      <span class="badge">${ehHoje ? "Culto de Hoje (Domingo)" : "Próxima Escala"}</span>
+      <div class="date-title">Domingo, ${formatarDataBR(atual.data)}</div>
+      
+      <div class="ministro-box">
+        <span>Ministro(a) Escalado(a)</span>
+        <strong>🎤 ${atual.ministro}</strong>
+      </div>
+
+      <div class="backs-grid">
+        <div class="back-group back-fem">
+          <h4>Backing Feminino</h4>
+          <ul>
+            ${atual.fem.map(nome => `<li>• ${nome}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="back-group back-masc">
+          <h4>Backing Masculino</h4>
+          <ul>
+            ${atual.masc.map(nome => `<li>• ${nome}</li>`).join("")}
+          </ul>
+        </div>
+      </div>
+    `;
+
+    const listaDiv = document.getElementById("lista-proximas");
+    const itensParaMostrar = mostrarTodas ? escalas : escalas.slice(idxAtual + 1, idxAtual + 5);
+
+    listaDiv.innerHTML = itensParaMostrar.map((item, i) => {
+      const realIdx = mostrarTodas ? i : (idxAtual + 1 + i);
+      const classeAtual = realIdx === idxAtual ? "atual" : "";
+      return `
+        <div class="full-list-item ${classeAtual}">
+          <span class="full-list-date">${formatarDataBR(item.data)}</span>
+          <span class="full-list-ministro">🎤 ${item.ministro}</span>
+          <div class="full-list-backs">
+            <strong>Fem:</strong> ${item.fem.join(", ")} &nbsp;|&nbsp; <strong>Masc:</strong> ${item.masc.join(", ")}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function alternarListaCompleta() {
+    mostrarTodas = !mostrarTodas;
+    document.querySelector("#aba-escala .admin-toggle").textContent = mostrarTodas ? "Ver resumido" : "Ver todas";
+    renderizarEscala();
+  }
+
+  function abrirAba(nomeAba, btn) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById("aba-" + nomeAba).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function abrirEditor(tipo) {
+    const senha = prompt("Digite a senha de administrador:");
+    if (senha !== SENHA_ADMIN) {
+      alert("Senha incorreta!");
+      return;
+    }
+    const editor = document.getElementById("editor-" + tipo);
+    if (tipo === "louvores") {
+      document.getElementById("input-louvores").value = dadosNuvem.ordemLouvores || "";
+    }
+    editor.style.display = editor.style.display === "none" ? "block" : "none";
+  }
+
+  // Funções de sincronização com o Firebase
+  async function carregarDadosNuvem() {
+    const statusEl = document.getElementById("status-sync");
+    try {
+      const resposta = await fetch(`${FIREBASE_URL}/dados.json`);
+      const json = await resposta.json();
+      if (json) {
+        dadosNuvem.ordemLouvores = json.ordemLouvores || "Aguardando envio dos louvores da semana pelo ministro escalado.";
+        dadosNuvem.cifras = Array.isArray(json.cifras) ? json.cifras : [];
+      }
+      document.getElementById("texto-louvores").textContent = dadosNuvem.ordemLouvores;
+      renderizarListaCifras();
+      statusEl.textContent = "Atualizado em tempo real ☁️";
+      statusEl.style.color = "var(--green)";
+    } catch (erro) {
+      statusEl.textContent = "Modo offline (verifique a internet)";
+      statusEl.style.color = "var(--yellow)";
+      document.getElementById("texto-louvores").textContent = dadosNuvem.ordemLouvores;
+      renderizarListaCifras();
+    }
+  }
+
+  async function salvarNoFirebase() {
+    const statusEl = document.getElementById("status-sync");
+    statusEl.textContent = "Salvando na nuvem...";
+    statusEl.style.color = "var(--primary)";
+
+    const resposta = await fetch(`${FIREBASE_URL}/dados.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dadosNuvem)
+    });
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao salvar no Firebase");
+    }
+
+    statusEl.textContent = "Salvo e atualizado para todos! ✅";
+    statusEl.style.color = "var(--green)";
+  }
+
+  async function salvarOrdemLouvores() {
+    const btn = document.getElementById("btn-salvar-louvores");
+    const valor = document.getElementById("input-louvores").value;
+    btn.disabled = true;
+    btn.textContent = "Salvando...";
+
+    try {
+      dadosNuvem.ordemLouvores = valor || "Nenhum louvor informado ainda.";
+      await salvarNoFirebase();
+      document.getElementById("texto-louvores").textContent = dadosNuvem.ordemLouvores;
+      document.getElementById("editor-louvores").style.display = "none";
+    } catch (e) {
+      alert("Erro ao salvar na nuvem. Verifique sua conexão ou as regras do Firebase.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Salvar para Todos";
+    }
+  }
+
+  async function adicionarLouvorCifra() {
+    const nome = document.getElementById("cifra-nome").value.trim();
+    if (!nome) {
+      alert("Informe pelo menos o nome do louvor.");
+      return;
+    }
+
+    const btn = document.getElementById("btn-salvar-cifra");
+    btn.disabled = true;
+    btn.textContent = "Salvando na nuvem...";
+
+    const novoItem = {
+      nome,
+      txtCcNormal: document.getElementById("txt-cc-normal").value,
+      txtCcSimp: document.getElementById("txt-cc-simp").value,
+      txtBcNormal: document.getElementById("txt-bc-normal").value,
+      txtBcSimp: document.getElementById("txt-bc-simp").value,
+      ccNormal: document.getElementById("link-cc-normal").value.trim(),
+      ccSimp: document.getElementById("link-cc-simp").value.trim(),
+      bcNormal: document.getElementById("link-bc-normal").value.trim(),
+      bcSimp: document.getElementById("link-bc-simp").value.trim()
+    };
+
+    try {
+      dadosNuvem.cifras.push(novoItem);
+      await salvarNoFirebase();
+
+      ["cifra-nome", "txt-cc-normal", "txt-cc-simp", "txt-bc-normal", "txt-bc-simp",
+       "link-cc-normal", "link-cc-simp", "link-bc-normal", "link-bc-simp"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("editor-cifras").style.display = "none";
+      renderizarListaCifras();
+    } catch (e) {
+      dadosNuvem.cifras.pop();
+      alert("Erro ao salvar na nuvem. Verifique sua conexão.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Salvar para Todos";
+    }
+  }
+
+  async function removerLouvorCifra(index) {
+    const senha = prompt("Digite a senha para remover:");
+    if (senha !== SENHA_ADMIN) return;
+
+    const backup = [...dadosNuvem.cifras];
+    try {
+      dadosNuvem.cifras.splice(index, 1);
+      await salvarNoFirebase();
+      renderizarListaCifras();
+    } catch (e) {
+      dadosNuvem.cifras = backup;
+      alert("Erro ao remover. Tente novamente.");
+    }
+  }
+
+  function toggleAcordeao(index) {
+    const body = document.getElementById("cifra-body-" + index);
+    body.classList.toggle("open");
+  }
+
+  function formatarAcordes(texto) {
+    if (!texto) return "Esta versão ainda não foi colada.";
+    const escapado = texto
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return escapado.replace(
+      /(^|\s)([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([#b0-9]+\))?(?:\/[A-G][#b]?)?)(?=\s|$)/g,
+      '$1<span class="acorde">$2</span>'
+    );
+  }
+
+  function selecionarVersaoEscrita(louvorIdx, tipoVersao, btnEl) {
+    const item = dadosNuvem.cifras[louvorIdx];
+    const display = document.getElementById(`cifra-display-${louvorIdx}`);
+    const containerBtns = btnEl.parentElement;
+
+    containerBtns.querySelectorAll(".versao-btn").forEach(b => {
+      b.classList.remove("active-cc", "active-bc");
+    });
+
+    if (tipoVersao.startsWith("cc")) {
+      btnEl.classList.add("active-cc");
+    } else {
+      btnEl.classList.add("active-bc");
+    }
+
+    const mapaTextos = {
+      ccNormal: item.txtCcNormal,
+      ccSimp: item.txtCcSimp,
+      bcNormal: item.txtBcNormal,
+      bcSimp: item.txtBcSimp
+    };
+
+    display.innerHTML = formatarAcordes(mapaTextos[tipoVersao]);
+  }
+
+  function renderizarListaCifras() {
+    const container = document.getElementById("lista-cifras-cadastradas");
+    if (!dadosNuvem.cifras || dadosNuvem.cifras.length === 0) {
+      container.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem; text-align: center; padding: 16px;">Nenhum louvor cadastrado na aba de cifras ainda.</p>`;
+      return;
+    }
+
+    container.innerHTML = dadosNuvem.cifras.map((item, idx) => {
+      const temLinks = item.ccNormal || item.ccSimp || item.bcNormal || item.bcSimp;
+      const temTextos = item.txtCcNormal || item.txtCcSimp || item.txtBcNormal || item.txtBcSimp;
+
+      let primeiraVersao = "ccNormal";
+      let primeiroTexto = item.txtCcNormal;
+      let classeInicial = "active-cc";
+
+      if (!item.txtCcNormal) {
+        if (item.txtCcSimp) { primeiraVersao = "ccSimp"; primeiroTexto = item.txtCcSimp; classeInicial = "active-cc"; }
+        else if (item.txtBcNormal) { primeiraVersao = "bcNormal"; primeiroTexto = item.txtBcNormal; classeInicial = "active-bc"; }
+        else if (item.txtBcSimp) { primeiraVersao = "bcSimp"; primeiroTexto = item.txtBcSimp; classeInicial = "active-bc"; }
+      }
+
+      return `
+        <div class="louvor-cifra-card">
+          <div class="louvor-cifra-header" onclick="toggleAcordeao(${idx})">
+            <span>🎵 ${item.nome}</span>
+            <span style="color: var(--primary); font-size: 0.85rem;">Abrir ▾</span>
+          </div>
+          <div class="louvor-cifra-body" id="cifra-body-${idx}">
+            
+            ${temTextos ? `
+              <span class="versoes-selector-label">Ler cifra aqui no site:</span>
+              <div class="versoes-tabs">
+                ${item.txtCcNormal ? `<button type="button" class="versao-btn ${primeiraVersao === 'ccNormal' ? classeInicial : ''}" onclick="selecionarVersaoEscrita(${idx}, 'ccNormal', this)">Cifra Club (Normal)</button>` : ""}
+                ${item.txtCcSimp ? `<button type="button" class="versao-btn ${primeiraVersao === 'ccSimp' ? classeInicial : ''}" onclick="selecionarVersaoEscrita(${idx}, 'ccSimp', this)">Cifra Club (Simplif.)</button>` : ""}
+                ${item.txtBcNormal ? `<button type="button" class="versao-btn ${primeiraVersao === 'bcNormal' ? classeInicial : ''}" onclick="selecionarVersaoEscrita(${idx}, 'bcNormal', this)">Banana Cifras (Normal)</button>` : ""}
+                ${item.txtBcSimp ? `<button type="button" class="versao-btn ${primeiraVersao === 'bcSimp' ? classeInicial : ''}" onclick="selecionarVersaoEscrita(${idx}, 'bcSimp', this)">Banana Cifras (Simplif.)</button>` : ""}
+              </div>
+              <div class="cifra-texto-interno" id="cifra-display-${idx}">${formatarAcordes(primeiroTexto)}</div>
+            ` : ""}
+
+            ${temLinks ? `
+              <div class="botoes-externos-box">
+                <span class="versoes-selector-label">Abrir no site externo:</span>
+                <div class="botoes-cifra-grid">
+                  ${item.ccNormal ? `<a href="${item.ccNormal}" target="_blank" rel="noopener" class="btn-link-cifra btn-cc">Cifra Club (Normal) ↗</a>` : ""}
+                  ${item.ccSimp ? `<a href="${item.ccSimp}" target="_blank" rel="noopener" class="btn-link-cifra btn-cc">Cifra Club (Simplif.) ↗</a>` : ""}
+                  ${item.bcNormal ? `<a href="${item.bcNormal}" target="_blank" rel="noopener" class="btn-link-cifra btn-bc">Banana Cifras (Normal) ↗</a>` : ""}
+                  ${item.bcSimp ? `<a href="${item.bcSimp}" target="_blank" rel="noopener" class="btn-link-cifra btn-bc">Banana Cifras (Simplif.) ↗</a>` : ""}
+                </div>
+              </div>
+            ` : ""}
+
+            <button class="btn-danger" onclick="removerLouvorCifra(${idx})">🗑️ Remover louvor</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Inicialização
+  renderizarEscala();
+  carregarDadosNuvem();
+</script>
+
+</body>
+</html>
