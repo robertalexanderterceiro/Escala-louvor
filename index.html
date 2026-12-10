@@ -69,13 +69,13 @@
 
     .tab-btn {
       flex: 1;
-      padding: 10px 8px;
+      padding: 10px 2px;
       border: none;
       border-radius: 8px;
       background: transparent;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -487,6 +487,7 @@
     <button class="tab-btn active" onclick="abrirAba('escala', this)">📅 Escala</button>
     <button class="tab-btn" onclick="abrirAba('louvores', this)">🎵 Louvores</button>
     <button class="tab-btn" onclick="abrirAba('cifras', this)">🎸 Cifras</button>
+    <button class="tab-btn" onclick="abrirAba('historico', this); carregarHistorico()">📖 Histórico</button>
   </nav>
 
   <!-- ABA 1: ESCALA -->
@@ -583,6 +584,22 @@
       <div id="lista-cifras-cadastradas">
         <p style="color: var(--muted); font-size: 0.9rem; text-align: center; padding: 16px;">Carregando cifras...</p>
       </div>
+    </div>
+  </section>
+
+  <!-- ABA 4: HISTÓRICO -->
+  <section id="aba-historico" class="tab-content">
+    <div class="card">
+      <h2 style="font-size: 1.2rem; margin-bottom: 10px;">Louvores já cantados</h2>
+      <input type="date" id="hist-data" class="form-input" aria-label="Data" />
+      <input type="text" id="hist-nome" class="form-input" placeholder="Nome do louvor" />
+      <input type="text" id="hist-tom" class="form-input" placeholder="Tom (Ex: G, F#m)" />
+      <input type="text" id="hist-ministro" class="form-input" placeholder="Quem ministrou" />
+      <button id="btn-salvar-hist" class="btn-primary" style="width:100%;" onclick="adicionarHistorico()">Salvar no histórico</button>
+    </div>
+    <div class="card">
+      <input type="search" id="hist-busca" class="form-input" placeholder="Buscar louvor, tom ou ministro" oninput="renderizarHistorico()" />
+      <div id="lista-historico">Carregando...</div>
     </div>
   </section>
 
@@ -974,6 +991,80 @@
         </div>
       `;
     }).join("");
+  }
+
+  // Histórico: fica em um nó separado, para não ser apagado ao salvar cifras ou louvores
+  let historico = [];
+
+  function limpar(t) {
+    return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function semAcento(t) {
+    return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  async function carregarHistorico() {
+    try {
+      const r = await fetch(`${FIREBASE_URL}/historico.json`);
+      if (!r.ok) throw new Error();
+      const json = await r.json();
+      historico = Object.entries(json || {}).map(([id, item]) => ({ id, ...item }))
+        .sort((a, b) => b.data.localeCompare(a.data));
+      renderizarHistorico();
+    } catch (e) {
+      document.getElementById("lista-historico").textContent = "Não foi possível carregar o histórico.";
+    }
+  }
+
+  function renderizarHistorico() {
+    const busca = semAcento(document.getElementById("hist-busca").value);
+    const vezes = {};
+    historico.forEach(i => vezes[semAcento(i.nome)] = (vezes[semAcento(i.nome)] || 0) + 1);
+    const itens = historico.filter(i => semAcento(`${i.nome} ${i.tom} ${i.ministro}`).includes(busca));
+
+    document.getElementById("lista-historico").innerHTML = itens.length ? itens.map(i => `
+      <div class="full-list-item">
+        <span class="full-list-date">${formatarDataBR(i.data)}</span>
+        <span class="full-list-ministro">🎤 ${limpar(i.ministro) || "-"}</span>
+        <div class="full-list-backs">
+          <strong>${limpar(i.nome)}</strong> | Tom: ${limpar(i.tom) || "-"} | Cantado ${vezes[semAcento(i.nome)]}x
+          <button class="btn-danger" onclick="removerHistorico('${i.id}')">Remover</button>
+        </div>
+      </div>`).join("") : "Nenhum louvor encontrado.";
+  }
+
+  async function adicionarHistorico() {
+    const valor = id => document.getElementById(id).value.trim();
+    const item = { data: valor("hist-data"), nome: valor("hist-nome"), tom: valor("hist-tom"), ministro: valor("hist-ministro") };
+    if (!item.data || !item.nome) return alert("Informe a data e o nome do louvor.");
+    if (prompt("Digite a senha de administrador:") !== SENHA_ADMIN) return alert("Senha incorreta!");
+
+    const btn = document.getElementById("btn-salvar-hist");
+    btn.disabled = true;
+    try {
+      const r = await fetch(`${FIREBASE_URL}/historico.json`, { method: "POST", body: JSON.stringify(item) });
+      if (!r.ok) throw new Error();
+      // Mantém data e ministro para lançar o próximo louvor do mesmo culto
+      document.getElementById("hist-nome").value = "";
+      document.getElementById("hist-tom").value = "";
+      await carregarHistorico();
+    } catch (e) {
+      alert("Erro ao salvar. Verifique a internet ou as regras do Firebase.");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function removerHistorico(id) {
+    if (prompt("Digite a senha para remover:") !== SENHA_ADMIN) return;
+    try {
+      const r = await fetch(`${FIREBASE_URL}/historico/${id}.json`, { method: "DELETE" });
+      if (!r.ok) throw new Error();
+      await carregarHistorico();
+    } catch (e) {
+      alert("Erro ao remover. Tente novamente.");
+    }
   }
 
   // Inicialização
