@@ -350,19 +350,19 @@
       color: #fff;
     }
 
-    /* Área de leitura da cifra otimizada para mobile sem scroll horizontal */
+    /* Área de leitura da cifra: preserva espaços do texto digitado no editor */
     .cifra-texto-interno {
       background: #090e1a;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px 12px;
       font-family: "Courier New", Courier, monospace;
-      font-size: clamp(0.88rem, 3.2vw, 1.05rem);
-      line-height: 1.55;
+      font-size: 0.85rem;
+      line-height: 1.4;
       color: #f1f5f9;
-      white-space: pre-line;
+      white-space: pre-wrap;
       word-break: normal;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       overflow-x: hidden;
     }
 
