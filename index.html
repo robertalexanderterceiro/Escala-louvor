@@ -557,7 +557,7 @@
 
       <!-- Formulário para adicionar novo louvor -->
       <div id="editor-cifras" style="display:none; background: var(--card-light); padding: 14px; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--primary);">
-        <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 6px;">Cadastrar Louvor e Versões</h4>
+        <h4 id="titulo-editor-cifras" style="font-size: 1rem; color: var(--primary); margin-bottom: 6px;">Cadastrar Louvor e Versões</h4>
         
         <input type="text" id="cifra-nome" class="form-input" placeholder="Nome do Louvor + Tom (Ex: Teu Reino - Tom G)" />
 
@@ -577,7 +577,7 @@
 
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button id="btn-salvar-cifra" class="btn-primary" style="flex:1;" onclick="adicionarLouvorCifra()">Salvar para Todos</button>
-          <button class="admin-toggle" style="margin:0;" onclick="document.getElementById('editor-cifras').style.display='none'">Cancelar</button>
+          <button class="admin-toggle" style="margin:0;" onclick="cancelarEdicaoCifra()">Cancelar</button>
         </div>
       </div>
 
@@ -680,6 +680,7 @@
     cifras: []
   };
 
+  let cifraEmEdicao = null;
   let mostrarTodas = false;
 
   function formatarDataBR(iso) {
@@ -773,6 +774,9 @@
     if (tipo === "louvores") {
       document.getElementById("input-louvores").value = dadosNuvem.ordemLouvores || "";
     }
+    if (tipo === "cifras") {
+      limparFormularioCifra();
+    }
     editor.style.display = editor.style.display === "none" ? "block" : "none";
   }
 
@@ -836,6 +840,51 @@
     }
   }
 
+  function limparFormularioCifra() {
+    ["cifra-nome", "txt-cc-normal", "txt-cc-simp", "txt-bc-normal", "txt-bc-simp",
+     "link-cc-normal", "link-cc-simp", "link-bc-normal", "link-bc-simp"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    cifraEmEdicao = null;
+    document.getElementById("titulo-editor-cifras").textContent = "Cadastrar Louvor e Versões";
+    document.getElementById("btn-salvar-cifra").textContent = "Salvar para Todos";
+  }
+
+  function cancelarEdicaoCifra() {
+    document.getElementById("editor-cifras").style.display = "none";
+    limparFormularioCifra();
+  }
+
+  function editarLouvorCifra(index) {
+    const senha = prompt("Digite a senha de administrador:");
+    if (senha !== SENHA_ADMIN) {
+      alert("Senha incorreta!");
+      return;
+    }
+
+    const item = dadosNuvem.cifras[index];
+    if (!item) return;
+    cifraEmEdicao = index;
+    const valores = {
+      "cifra-nome": item.nome,
+      "txt-cc-normal": item.txtCcNormal,
+      "txt-cc-simp": item.txtCcSimp,
+      "txt-bc-normal": item.txtBcNormal,
+      "txt-bc-simp": item.txtBcSimp,
+      "link-cc-normal": item.ccNormal,
+      "link-cc-simp": item.ccSimp,
+      "link-bc-normal": item.bcNormal,
+      "link-bc-simp": item.bcSimp
+    };
+    Object.entries(valores).forEach(([id, valor]) => {
+      document.getElementById(id).value = valor || "";
+    });
+    document.getElementById("titulo-editor-cifras").textContent = "Editar Louvor e Versões";
+    document.getElementById("btn-salvar-cifra").textContent = "Salvar alterações";
+    document.getElementById("editor-cifras").style.display = "block";
+    document.getElementById("editor-cifras").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function adicionarLouvorCifra() {
     const nome = document.getElementById("cifra-nome").value.trim();
     if (!nome) {
@@ -844,8 +893,10 @@
     }
 
     const btn = document.getElementById("btn-salvar-cifra");
+    const indiceEdicao = cifraEmEdicao;
+    const itemOriginal = indiceEdicao === null ? null : { ...dadosNuvem.cifras[indiceEdicao] };
     btn.disabled = true;
-    btn.textContent = "Salvando na nuvem...";
+    btn.textContent = indiceEdicao === null ? "Salvando na nuvem..." : "Salvando alterações...";
 
     const novoItem = {
       nome,
@@ -860,21 +911,25 @@
     };
 
     try {
-      dadosNuvem.cifras.push(novoItem);
+      if (indiceEdicao === null) {
+        dadosNuvem.cifras.push(novoItem);
+      } else {
+        dadosNuvem.cifras[indiceEdicao] = novoItem;
+      }
       await salvarNoFirebase();
-
-      ["cifra-nome", "txt-cc-normal", "txt-cc-simp", "txt-bc-normal", "txt-bc-simp",
-       "link-cc-normal", "link-cc-simp", "link-bc-normal", "link-bc-simp"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
+      limparFormularioCifra();
       document.getElementById("editor-cifras").style.display = "none";
       renderizarListaCifras();
     } catch (e) {
-      dadosNuvem.cifras.pop();
+      if (indiceEdicao === null) {
+        dadosNuvem.cifras.pop();
+      } else {
+        dadosNuvem.cifras[indiceEdicao] = itemOriginal;
+      }
       alert("Erro ao salvar na nuvem. Verifique sua conexão.");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Salvar para Todos";
+      btn.textContent = cifraEmEdicao === null ? "Salvar para Todos" : "Salvar alterações";
     }
   }
 
@@ -987,7 +1042,10 @@
               </div>
             ` : ""}
 
-            <button class="btn-danger" onclick="removerLouvorCifra(${idx})">🗑️ Remover louvor</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="admin-toggle" onclick="editarLouvorCifra(${idx})">✏️ Editar louvor</button>
+              <button class="btn-danger" style="margin-top:14px;" onclick="removerLouvorCifra(${idx})">🗑️ Remover louvor</button>
+            </div>
           </div>
         </div>
       `;
