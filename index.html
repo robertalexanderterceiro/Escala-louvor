@@ -59,6 +59,7 @@
     /* Abas Principais */
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 18px;
       background: var(--card);
@@ -68,7 +69,7 @@
     }
 
     .tab-btn {
-      flex: 1;
+      flex: 1 1 calc(20% - 8px);
       padding: 10px 2px;
       border: none;
       border-radius: 8px;
@@ -78,6 +79,14 @@
       font-size: 0.8rem;
       cursor: pointer;
       transition: all 0.2s;
+    }
+
+    @media (max-width: 520px) {
+      .tabs { gap: 6px; }
+      .tab-btn {
+        flex-basis: calc(33.333% - 6px);
+        font-size: 0.76rem;
+      }
     }
 
     .tab-btn.active {
@@ -464,6 +473,71 @@
       margin-bottom: 12px;
     }
 
+    .virada-intro {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 6px 0 16px;
+    }
+
+    .virada-bloco {
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .virada-bloco h3 {
+      color: var(--primary);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .virada-lista {
+      list-style: none;
+      counter-reset: virada;
+    }
+
+    .virada-lista li {
+      counter-increment: virada;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .virada-lista li:last-child { border-bottom: none; }
+
+    .virada-lista li::before {
+      content: counter(virada) ".";
+      color: var(--muted);
+      font-weight: 700;
+      min-width: 22px;
+    }
+
+    .virada-musica { flex: 1; font-weight: 600; }
+
+    .virada-tom {
+      color: var(--yellow);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .virada-standby {
+      color: var(--yellow);
+      border: 1px solid rgba(251,191,36,0.4);
+      background: rgba(251,191,36,0.12);
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -488,6 +562,7 @@
     <button class="tab-btn active" onclick="abrirAba('escala', this)">📅 Escala</button>
     <button class="tab-btn" onclick="abrirAba('louvores', this)">🎵 Louvores</button>
     <button class="tab-btn" onclick="abrirAba('cifras', this)">🎸 Cifras</button>
+    <button class="tab-btn" onclick="abrirAba('virada', this)">🎆 Virada</button>
     <button class="tab-btn" onclick="abrirAba('historico', this); carregarHistorico()">📖 Histórico</button>
   </nav>
 
@@ -588,7 +663,43 @@
     </div>
   </section>
 
-  <!-- ABA 4: HISTÓRICO -->
+  <!-- ABA 4: VIRADA -->
+  <section id="aba-virada" class="tab-content">
+    <div class="card">
+      <span class="badge">Culto de Ano-Novo</span>
+      <h2 style="font-size: 1.2rem;">Louvores da Virada</h2>
+      <p class="virada-intro">Repertório organizado por blocos para a celebração da Virada.</p>
+
+      <div class="virada-bloco">
+        <h3>1º Bloco</h3>
+        <ol class="virada-lista">
+          <li><span class="virada-musica">Eu Vou Viver Uma Virada</span></li>
+          <li><span class="virada-musica">A Dança da Noiva</span><span class="virada-tom">Tom: G</span></li>
+          <li><span class="virada-musica">A Minha Casa Tem um Dono</span><span class="virada-standby">Stand by</span></li>
+          <li><span class="virada-musica">Tudo é Perda</span><span class="virada-tom">Tom: C</span></li>
+        </ol>
+      </div>
+
+      <div class="virada-bloco">
+        <h3>2º Bloco</h3>
+        <ol class="virada-lista">
+          <li><span class="virada-musica">Vitória no Deserto</span></li>
+          <li><span class="virada-musica">Bondade de Deus</span><span class="virada-tom">Tom: G</span></li>
+          <li><span class="virada-musica">Gratidão</span><span class="virada-tom">Tom: B</span></li>
+        </ol>
+      </div>
+
+      <div class="virada-bloco">
+        <h3>Momento da Ceia</h3>
+        <ol class="virada-lista">
+          <li><span class="virada-musica">Além do Rio Azul</span><span class="virada-tom">Tom: C</span></li>
+          <li><span class="virada-musica">Yahweh</span><span class="virada-tom">Tom: Bm</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 5: HISTÓRICO -->
   <section id="aba-historico" class="tab-content">
     <div class="card">
       <h2 style="font-size: 1.2rem; margin-bottom: 10px;">Louvores já cantados</h2>
